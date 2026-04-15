@@ -1,0 +1,1417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Activate your products</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #fff;
+      color: #1a1a2e;
+      min-height: 100vh;
+    }
+
+    /* Top nav */
+    .topnav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 24px;
+      border-bottom: 1px solid #e6e6e9;
+      position: sticky;
+      top: 0;
+      background: #fff;
+      z-index: 200;
+    }
+
+    .topnav-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #1a1a2e;
+      cursor: default;
+    }
+
+    .topnav-left svg {
+      width: 16px;
+      height: 16px;
+      color: #6b6b80;
+    }
+
+    .save-btn {
+      font-size: 14px;
+      font-weight: 500;
+      color: #1a1a2e;
+      background: #fff;
+      border: 1px solid #d4d4db;
+      border-radius: 6px;
+      padding: 6px 14px;
+      cursor: pointer;
+    }
+
+    .save-btn:hover {
+      background: #f7f7f8;
+    }
+
+    /* ===== PAGE: Start ===== */
+    .page { display: none; }
+    .page.active { display: block; }
+
+    .start-main {
+      max-width: 520px;
+      margin: 60px auto 0;
+      padding: 0 24px;
+    }
+
+    h1 {
+      font-size: 28px;
+      font-weight: 700;
+      color: #1a1a2e;
+      letter-spacing: -0.3px;
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      font-size: 15px;
+      line-height: 1.55;
+      color: #5b5b6e;
+      margin-bottom: 32px;
+    }
+
+    /* Card */
+    .card {
+      background: #F4F7FA;
+      border: none;
+      border-radius: 12px;
+      margin-bottom: 24px;
+      position: relative;
+    }
+
+    .card-header {
+      background: transparent;
+      padding: 12px;
+      border-radius: 12px 12px 0 0;
+    }
+
+    .card-header-inner {
+      background: #fff;
+      border-radius: 8px;
+      padding: 16px 18px;
+      cursor: pointer;
+      position: relative;
+      transition: box-shadow 0.2s ease;
+    }
+
+    .card-header-inner:hover {
+      box-shadow: 0 1px 6px rgba(0,0,0,0.06);
+    }
+
+    /* When expanded, kill hover effects */
+    .card.expanded .card-header-inner,
+    .card.expanded .card-header-inner:hover {
+      box-shadow: none;
+      cursor: default;
+    }
+
+    /* Summary stays visible — overlay covers it when expanded */
+    .header-summary-wrap {
+      pointer-events: auto;
+    }
+
+    .card.expanded .header-summary-wrap {
+      pointer-events: none;
+    }
+
+    .header-summary {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .shield-icon {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+      margin-top: 0;
+    }
+
+    .header-summary-content {
+      flex: 1;
+    }
+
+    .header-summary-title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .standard-label {
+      font-size: 15px;
+      font-weight: 600;
+      color: #1a1a2e;
+    }
+
+    .chevron {
+      width: 16px;
+      height: 16px;
+      color: #6b6b80;
+      transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .chevron.open {
+      transform: scaleY(-1);
+    }
+
+    .card-header-desc {
+      font-size: 13.5px;
+      color: #5b5b6e;
+      margin-top: 2px;
+      line-height: 1.4;
+    }
+
+    /* Options overlay — sits over the inner card area */
+    .card-header-options {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      background: #fff;
+      border-radius: 8px;
+      padding: 16px 18px;
+      z-index: 10;
+      will-change: opacity;
+
+      opacity: 0;
+      visibility: hidden;
+      transition:
+        opacity 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+        visibility 0s linear 0.25s,
+        box-shadow 0.25s ease;
+    }
+
+    .card.expanded .card-header-options {
+      opacity: 1;
+      visibility: visible;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      transition:
+        opacity 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+        visibility 0s linear 0s,
+        box-shadow 0.25s ease;
+    }
+
+    .opt-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 14px 0;
+      cursor: pointer;
+    }
+
+    .opt-row:first-child {
+      padding-top: 0;
+    }
+
+    .opt-row:last-child {
+      padding-bottom: 0;
+    }
+
+    .opt-row + .opt-row {
+      border-top: 1px solid #dddde2;
+    }
+
+    .opt-row .opt-icon {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+      margin-top: 0;
+    }
+
+    .opt-row .opt-content { flex: 1; }
+
+    .opt-row .opt-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #1a1a2e;
+      margin-bottom: 2px;
+    }
+
+    .opt-row .opt-desc {
+      font-size: 13.5px;
+      color: #5b5b6e;
+      line-height: 1.4;
+    }
+
+    .opt-row:hover .opt-title {
+      color: #000;
+    }
+
+    .opt-row.selected .opt-title {
+      color: #675DFF;
+    }
+
+    .opt-row.selected .opt-icon path {
+      fill: #675DFF;
+    }
+
+    .opt-row .opt-check {
+      display: none;
+    }
+
+    /* Shared step styles */
+    .steps {
+      list-style: none;
+      padding: 0;
+    }
+
+    .step {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 14.5px;
+      color: #3c3c4f;
+      position: relative;
+      padding: 0;
+      min-height: 38px;
+    }
+
+    .step-icon-col {
+      width: 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .step-circle {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 1;
+    }
+
+    .step:not(:last-child) .step-icon-col::after {
+      content: '';
+      position: absolute;
+      top: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: calc(100% - 12px);
+      border-left: 1.5px dashed #d4d4db;
+    }
+
+    /* Start page steps inside card */
+    .card-steps {
+      padding: 8px 20px 24px;
+    }
+
+    /* Continue button */
+    .continue-btn {
+      width: 100%;
+      padding: 14px;
+      font-size: 15px;
+      font-weight: 600;
+      color: #fff;
+      background: #635bff;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .continue-btn:hover { background: #5650e6; }
+
+    /* ===== PAGE: Step pages ===== */
+    .step-layout {
+      position: relative;
+      min-height: calc(100vh - 49px);
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Left rail — fixed to viewport left edge */
+    .left-rail {
+      position: fixed;
+      left: 0;
+      top: 49px; /* below topnav */
+      width: 220px;
+      padding: 40px 0 40px 32px;
+      z-index: 10;
+    }
+
+    .rail-steps .step {
+      min-height: 40px;
+    }
+
+    .rail-steps .step.completed .step-label {
+      color: #1a1a2e;
+      font-weight: 500;
+    }
+
+    .rail-steps .step.current .step-label {
+      color: #635bff;
+      font-weight: 600;
+    }
+
+    .rail-steps .step.upcoming .step-label {
+      color: #6b6b80;
+      font-weight: 400;
+    }
+
+    .step-label {
+      font-size: 14px;
+    }
+
+    /* Right content */
+    .step-content {
+      padding: 40px 0 60px;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 14px;
+      color: #635bff;
+      text-decoration: none;
+      cursor: pointer;
+      margin-bottom: 24px;
+      font-weight: 500;
+    }
+
+    .back-link:hover { text-decoration: underline; }
+
+    .back-link svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    .step-content h1 {
+      font-size: 26px;
+      margin-bottom: 14px;
+    }
+
+    .step-content .desc {
+      font-size: 15px;
+      line-height: 1.6;
+      color: #5b5b6e;
+      margin-bottom: 28px;
+    }
+
+    .step-content .desc a {
+      color: #1a1a2e;
+      text-decoration: underline;
+    }
+
+    .detail-card {
+      background: #f7f7f8;
+      border: 1px solid #e6e6e9;
+      border-radius: 10px;
+      padding: 20px 22px;
+      margin-bottom: 28px;
+    }
+
+    .detail-card h3 {
+      font-size: 13px;
+      font-weight: 600;
+      color: #1a1a2e;
+      margin-bottom: 2px;
+    }
+
+    .detail-card .detail-section h3 {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .detail-card .detail-value {
+      font-size: 14px;
+      color: #5b5b6e;
+    }
+
+    .detail-section + .detail-section {
+      margin-top: 16px;
+    }
+
+    .step-content .continue-btn {
+      max-width: 100%;
+    }
+
+    /* Form inputs for step pages */
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 14px;
+      font-weight: 500;
+      color: #1a1a2e;
+      margin-bottom: 6px;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 14px;
+      border: 1px solid #d4d4db;
+      border-radius: 8px;
+      background: #fff;
+      color: #1a1a2e;
+      outline: none;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      border-color: #635bff;
+      box-shadow: 0 0 0 3px rgba(99,91,255,0.1);
+    }
+
+    .form-row {
+      display: flex;
+      gap: 16px;
+    }
+
+    .form-row .form-group { flex: 1; }
+
+    .section-label {
+      font-size: 15px;
+      font-weight: 600;
+      color: #1a1a2e;
+      margin-bottom: 16px;
+    }
+
+    /* Review sections */
+    .review-section {
+      margin-bottom: 28px;
+    }
+
+    .review-section-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #1a1a2e;
+      margin-bottom: 10px;
+    }
+
+    .review-card {
+      border: 1px solid #e0e0e6;
+      border-radius: 10px;
+      padding: 18px 20px;
+      position: relative;
+    }
+
+    .review-card .edit-btn {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #1a1a2e;
+      background: #fff;
+      border: 1px solid #d4d4db;
+      border-radius: 5px;
+      padding: 4px 12px;
+      cursor: pointer;
+    }
+
+    .review-card .edit-btn:hover {
+      background: #f7f7f8;
+    }
+
+    .review-field + .review-field {
+      margin-top: 16px;
+    }
+
+    .review-field h4 {
+      font-size: 14px;
+      font-weight: 600;
+      color: #1a1a2e;
+      margin-bottom: 2px;
+    }
+
+    .review-field p {
+      font-size: 14px;
+      color: #5b5b6e;
+      line-height: 1.45;
+    }
+
+    /* Success modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      z-index: 500;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal {
+      background: #fff;
+      border-radius: 14px;
+      width: 960px;
+      height: 580px;
+      max-width: 95vw;
+      max-height: 90vh;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+      display: flex;
+      position: relative;
+    }
+
+    .modal-left {
+      flex: 1;
+      padding: 40px 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .modal-right {
+      flex: 1;
+      background: #f7f7f8;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 32px;
+      height: 32px;
+      border: none;
+      background: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #6b6b80;
+      font-size: 20px;
+      border-radius: 6px;
+    }
+
+    .modal-close:hover {
+      background: #ebebf0;
+    }
+
+    .modal-title {
+      font-size: 26px;
+      font-weight: 700;
+      color: #1a1a2e;
+      line-height: 1.25;
+      letter-spacing: -0.3px;
+      margin-bottom: 24px;
+    }
+
+    .modal-shimmer {
+      margin-bottom: 24px;
+    }
+
+    .shimmer-line {
+      height: 10px;
+      background: #ebebf0;
+      border-radius: 5px;
+      margin-bottom: 8px;
+    }
+
+    .shimmer-line:nth-child(1) { width: 100%; }
+    .shimmer-line:nth-child(2) { width: 100%; }
+    .shimmer-line:nth-child(3) { width: 100%; }
+    .shimmer-line:nth-child(4) { width: 75%; }
+
+    .modal-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #f7f7f8;
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin-bottom: 20px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #1a1a2e;
+    }
+
+    .modal-badge svg {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+
+    .modal-done-btn {
+      width: 100%;
+      padding: 14px;
+      font-size: 15px;
+      font-weight: 600;
+      color: #fff;
+      background: #635bff;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .modal-done-btn:hover {
+      background: #5650e6;
+    }
+
+    /* Identity verification modal */
+    .id-modal {
+      background: #fff;
+      border-radius: 16px;
+      width: 400px;
+      max-width: 90vw;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+      padding: 32px 28px 28px;
+      text-align: center;
+      position: relative;
+    }
+
+    .id-modal-icons {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      margin-bottom: 24px;
+    }
+
+    .id-modal-icon-id {
+      width: 40px;
+      height: 40px;
+      background: #f0eff8;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .id-modal-icon-stripe {
+      width: 44px;
+      height: 44px;
+      background: #635bff;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 22px;
+      font-weight: 700;
+      margin-left: -8px;
+      position: relative;
+      z-index: 2;
+      border: 3px solid #fff;
+    }
+
+    .id-modal h2 {
+      font-size: 22px;
+      font-weight: 700;
+      color: #1a1a2e;
+      line-height: 1.3;
+      margin-bottom: 28px;
+    }
+
+    .id-modal-items {
+      text-align: left;
+      margin-bottom: 28px;
+    }
+
+    .id-modal-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 18px;
+      font-size: 14px;
+      line-height: 1.5;
+      color: #3c3c4f;
+    }
+
+    .id-modal-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .id-modal-item svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      margin-top: 2px;
+      color: #6b6b80;
+    }
+
+    .id-modal-item a {
+      color: #1a1a2e;
+      text-decoration: underline;
+    }
+
+    .id-modal-footer {
+      font-size: 13px;
+      color: #6b6b80;
+      margin-bottom: 20px;
+    }
+
+    .id-modal-footer a {
+      color: #6b6b80;
+      text-decoration: underline;
+    }
+
+    .id-modal-agree {
+      width: 100%;
+      padding: 14px;
+      font-size: 15px;
+      font-weight: 600;
+      color: #fff;
+      background: #635bff;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-bottom: 10px;
+      transition: background 0.15s;
+    }
+
+    .id-modal-agree:hover {
+      background: #5650e6;
+    }
+
+    .id-modal-decline {
+      width: 100%;
+      padding: 14px;
+      font-size: 15px;
+      font-weight: 600;
+      color: #1a1a2e;
+      background: #fff;
+      border: 1px solid #d4d4db;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .id-modal-decline:hover {
+      background: #f7f7f8;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Nav -->
+  <nav class="topnav">
+    <div class="topnav-left">
+      Activate your products
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg>
+    </div>
+    <button class="save-btn">Save and close</button>
+  </nav>
+
+  <!-- ===== PAGE 0: Start ===== -->
+  <div class="page active" id="page-start">
+    <div class="start-main">
+      <h1>Choose how to activate your products</h1>
+      <p class="subtitle">We need to verify some details about you and your business. We do this to keep Stripe safe and trustworthy for everyone.</p>
+
+      <div class="card">
+        <div class="card-header" id="cardHeader">
+          <div class="card-header-inner" id="cardHeaderInner">
+          <!-- Collapsed: mirrors opt-row structure exactly -->
+          <div class="header-summary-wrap">
+            <div class="header-summary" id="headerSummary">
+              <svg class="shield-icon" id="headerIcon" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M7.99979 0C8.32575 3.53026e-05 8.64351 0.0968319 8.91873 0.271484C9.9679 0.93726 12.7463 2.62137 14.4764 2.94531C14.7583 2.99814 14.9862 3.24095 14.9705 3.52734L14.7215 8.00586C14.5818 10.52 13.2667 12.822 11.1717 14.2188L8.9158 15.7227C8.64458 15.9035 8.32575 16 7.99979 16C7.67381 16 7.35501 15.9034 7.08377 15.7227L4.82791 14.2188C2.73277 12.822 1.41779 10.52 1.27811 8.00586L1.02908 3.52734C1.0134 3.24092 1.24122 2.99811 1.52323 2.94531C3.25309 2.62129 6.03042 0.937417 7.07987 0.271484C7.35514 0.0967985 7.67376 0 7.99979 0ZM11.1883 5.1416C10.8526 4.89956 10.3838 4.97506 10.1414 5.31055L7.43533 9.05762L5.80741 7.24805C5.53034 6.94019 5.05572 6.91537 4.74783 7.19238C4.43995 7.46948 4.41508 7.94407 4.69217 8.25195L6.94217 10.752C7.09381 10.9204 7.31353 11.0112 7.53983 10.999C7.76602 10.9869 7.97448 10.873 8.10721 10.6895L11.3572 6.18945C11.5997 5.85366 11.5241 5.38412 11.1883 5.1416Z" fill="#1A2C44"/>
+              </svg>
+              <div class="header-summary-content">
+                <div class="header-summary-title">
+                  <span class="standard-label" id="selectedLabel">Get Verified</span>
+                  <svg class="chevron" id="chevronIcon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg>
+                </div>
+                <p class="card-header-desc" id="headerDesc">Complete all verification upfront and unlock more features</p>
+              </div>
+            </div>
+          </div>
+
+          </div><!-- /.card-header-inner -->
+        </div>
+
+        <ul class="steps card-steps" id="stepsList">
+          <!-- filled by JS -->
+        </ul>
+
+        <!-- Expanded: options overlay (positioned over entire card) -->
+        <div class="card-header-options" id="cardOptions">
+          <div class="opt-row selected" data-value="verified" onclick="selectOption('verified'); event.stopPropagation();">
+            <svg class="opt-icon" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M7.99979 0C8.32575 3.53026e-05 8.64351 0.0968319 8.91873 0.271484C9.9679 0.93726 12.7463 2.62137 14.4764 2.94531C14.7583 2.99814 14.9862 3.24095 14.9705 3.52734L14.7215 8.00586C14.5818 10.52 13.2667 12.822 11.1717 14.2188L8.9158 15.7227C8.64458 15.9035 8.32575 16 7.99979 16C7.67381 16 7.35501 15.9034 7.08377 15.7227L4.82791 14.2188C2.73277 12.822 1.41779 10.52 1.27811 8.00586L1.02908 3.52734C1.0134 3.24092 1.24122 2.99811 1.52323 2.94531C3.25309 2.62129 6.03042 0.937417 7.07987 0.271484C7.35514 0.0967985 7.67376 0 7.99979 0ZM11.1883 5.1416C10.8526 4.89956 10.3838 4.97506 10.1414 5.31055L7.43533 9.05762L5.80741 7.24805C5.53034 6.94019 5.05572 6.91537 4.74783 7.19238C4.43995 7.46948 4.41508 7.94407 4.69217 8.25195L6.94217 10.752C7.09381 10.9204 7.31353 11.0112 7.53983 10.999C7.76602 10.9869 7.97448 10.873 8.10721 10.6895L11.3572 6.18945C11.5997 5.85366 11.5241 5.38412 11.1883 5.1416Z" fill="#1A2C44"/>
+            </svg>
+            <div class="opt-content">
+              <div class="opt-title">Get Verified</div>
+              <div class="opt-desc">Complete all verification upfront and unlock more features</div>
+            </div>
+            <svg class="opt-check" viewBox="0 0 18 18" fill="none"><path d="M4 9l3.5 3.5L14 5" stroke="#635bff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="opt-row" data-value="basic" onclick="selectOption('basic'); event.stopPropagation();">
+            <svg class="opt-icon" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M2.75 0C1.23122 0 0 1.23122 0 2.75V5.25C0 5.66421 0.335786 6 0.75 6C1.16421 6 1.5 5.66421 1.5 5.25V2.75C1.5 2.05964 2.05964 1.5 2.75 1.5H5.25C5.66421 1.5 6 1.16421 6 0.75C6 0.335786 5.66421 0 5.25 0H2.75Z" fill="#3C4F69"/>
+              <path d="M10.75 0C10.3358 0 10 0.335786 10 0.75C10 1.16421 10.3358 1.5 10.75 1.5H13.25C13.9404 1.5 14.5 2.05964 14.5 2.75V5.25C14.5 5.66421 14.8358 6 15.25 6C15.6642 6 16 5.66421 16 5.25V2.75C16 1.23122 14.7688 0 13.25 0H10.75Z" fill="#3C4F69"/>
+              <path d="M0.75 10C1.16421 10 1.5 10.3358 1.5 10.75V13.25C1.5 13.8665 1.94624 14.3787 2.53332 14.4813C2.78765 12.5172 4.46664 11 6.5 11H9.5C11.5334 11 13.2124 12.5172 13.4667 14.4813C14.0538 14.3787 14.5 13.8665 14.5 13.25V10.75C14.5 10.3358 14.8358 10 15.25 10C15.6642 10 16 10.3358 16 10.75V13.25C16 14.7688 14.7688 16 13.25 16H10.75C10.3358 16 10 15.6642 10 15.25C10 14.8358 10.3358 14.5 10.75 14.5H11.95C11.7184 13.3589 10.7095 12.5 9.5 12.5H6.5C5.29052 12.5 4.28164 13.3589 4.05001 14.5H5.25C5.66421 14.5 6 14.8358 6 15.25C6 15.6642 5.66421 16 5.25 16H2.75C1.23122 16 0 14.7688 0 13.25V10.75C0 10.3358 0.335786 10 0.75 10Z" fill="#3C4F69"/>
+              <path fill-rule="evenodd" clip-rule="evenodd" d="M6.19439 3.79773C6.72884 3.44062 7.3572 3.25 7.99999 3.25C8.86195 3.25 9.6886 3.59241 10.2981 4.2019C10.9076 4.81139 11.25 5.63804 11.25 6.5C11.25 7.14279 11.0594 7.77114 10.7023 8.3056C10.3452 8.84003 9.83762 9.25662 9.24373 9.50261C8.64987 9.7486 7.99639 9.81295 7.36596 9.68755C6.73551 9.56215 6.15641 9.25261 5.70189 8.79809C5.24736 8.34356 4.93785 7.76445 4.81245 7.13403C4.68705 6.5036 4.7514 5.85014 4.99739 5.25628C5.24337 4.66243 5.65992 4.15485 6.19439 3.79773ZM7.99999 4.75C7.65388 4.75 7.31553 4.85264 7.02774 5.04493C6.73996 5.23722 6.51567 5.51053 6.38321 5.83031C6.25076 6.15007 6.2161 6.50192 6.28363 6.84139C6.35116 7.18088 6.51782 7.4927 6.76255 7.73743C7.0073 7.98217 7.31913 8.14885 7.65859 8.21637C7.99807 8.2839 8.34995 8.24924 8.66971 8.11679C8.98946 7.98435 9.26276 7.76005 9.45507 7.47224C9.64736 7.18445 9.75 6.84611 9.75 6.5C9.75 6.03587 9.56563 5.59075 9.23744 5.26256C8.90924 4.93438 8.46412 4.75 7.99999 4.75Z" fill="#3C4F69"/>
+            </svg>
+            <div class="opt-content">
+              <div class="opt-title">Basic verification</div>
+              <div class="opt-desc">Faster setup with information requests later</div>
+            </div>
+            <svg class="opt-check" viewBox="0 0 18 18" fill="none"><path d="M4 9l3.5 3.5L14 5" stroke="#635bff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+        </div>
+      </div>
+
+      <button class="continue-btn" id="startContinueBtn">Continue</button>
+    </div>
+  </div>
+
+  <!-- ===== PAGE 1+: Step pages ===== -->
+  <div class="page" id="page-steps">
+    <div class="step-layout">
+      <div class="left-rail">
+        <ul class="steps rail-steps" id="railSteps"></ul>
+      </div>
+      <div class="step-content" id="stepContent"></div>
+    </div>
+  </div>
+
+  <!-- Identity Verification Modal -->
+  <div class="modal-backdrop" id="identityModal">
+    <div class="id-modal">
+      <div class="id-modal-icons">
+        <div class="id-modal-icon-id">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="2" y="4" width="16" height="12" rx="2" stroke="#6b6b80" stroke-width="1.5"/><circle cx="7.5" cy="9" r="1.5" stroke="#6b6b80" stroke-width="1.2"/><path d="M5 13.5c0-1.1.9-2 2-2h1c1.1 0 2 .9 2 2" stroke="#6b6b80" stroke-width="1.2" stroke-linecap="round"/><line x1="12" y1="8" x2="16" y2="8" stroke="#6b6b80" stroke-width="1.2" stroke-linecap="round"/><line x1="12" y1="11" x2="15" y2="11" stroke="#6b6b80" stroke-width="1.2" stroke-linecap="round"/></svg>
+        </div>
+        <div class="id-modal-icon-stripe">S</div>
+      </div>
+      <h2>Verify your identity with Stripe</h2>
+      <div class="id-modal-items">
+        <div class="id-modal-item">
+          <svg viewBox="0 0 18 18" fill="none"><rect x="1.5" y="3" width="15" height="12" rx="2" stroke="currentColor" stroke-width="1.3"/><circle cx="9" cy="9" r="2.5" stroke="currentColor" stroke-width="1.3"/></svg>
+          <span>You'll take a photo of a valid <a href="#">photo ID</a>, then take a selfie to make sure it's yours.</span>
+        </div>
+        <div class="id-modal-item">
+          <svg viewBox="0 0 18 18" fill="none"><path d="M9 1.5v15M1.5 9h15" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><rect x="3" y="3" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.3"/></svg>
+          <span>Stripe will have access to this <a href="#">verification data</a>.</span>
+        </div>
+        <div class="id-modal-item">
+          <svg viewBox="0 0 18 18" fill="none"><path d="M9 2a7 7 0 1 0 0 14A7 7 0 0 0 9 2Z" stroke="currentColor" stroke-width="1.3"/><path d="M6.5 9.5l2 2 3.5-4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Stripe uses biometric technology on your images to <a href="#">make sure it's you</a>. You can delete your data at any time.</span>
+        </div>
+      </div>
+      <div class="id-modal-footer">
+        <a href="#">Privacy Policy</a> &middot; <a href="#">English (United States)</a>
+      </div>
+      <button class="id-modal-agree" onclick="agreeIdentity()">Agree and continue</button>
+      <button class="id-modal-decline" onclick="declineIdentity()">Decline</button>
+    </div>
+  </div>
+
+  <!-- Success Modal -->
+  <div class="modal-backdrop" id="successModal">
+    <div class="modal">
+      <div class="modal-left">
+        <div>
+          <h2 class="modal-title" id="modalTitle">You've activated your products and verified your business</h2>
+          <div class="modal-shimmer">
+            <div class="shimmer-line"></div>
+            <div class="shimmer-line"></div>
+            <div class="shimmer-line"></div>
+            <div class="shimmer-line"></div>
+          </div>
+        </div>
+        <div>
+          <div class="modal-badge" id="modalBadge">
+            <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M7.99979 0C8.32575 3.53026e-05 8.64351 0.0968319 8.91873 0.271484C9.9679 0.93726 12.7463 2.62137 14.4764 2.94531C14.7583 2.99814 14.9862 3.24095 14.9705 3.52734L14.7215 8.00586C14.5818 10.52 13.2667 12.822 11.1717 14.2188L8.9158 15.7227C8.64458 15.9035 8.32575 16 7.99979 16C7.67381 16 7.35501 15.9034 7.08377 15.7227L4.82791 14.2188C2.73277 12.822 1.41779 10.52 1.27811 8.00586L1.02908 3.52734C1.0134 3.24092 1.24122 2.99811 1.52323 2.94531C3.25309 2.62129 6.03042 0.937417 7.07987 0.271484C7.35514 0.0967985 7.67376 0 7.99979 0ZM11.1883 5.1416C10.8526 4.89956 10.3838 4.97506 10.1414 5.31055L7.43533 9.05762L5.80741 7.24805C5.53034 6.94019 5.05572 6.91537 4.74783 7.19238C4.43995 7.46948 4.41508 7.94407 4.69217 8.25195L6.94217 10.752C7.09381 10.9204 7.31353 11.0112 7.53983 10.999C7.76602 10.9869 7.97448 10.873 8.10721 10.6895L11.3572 6.18945C11.5997 5.85366 11.5241 5.38412 11.1883 5.1416Z" fill="#635bff"/>
+            </svg>
+            <span id="modalBadgeText">Your business is now Verified</span>
+          </div>
+          <button class="modal-done-btn" onclick="closeModal()">Done</button>
+        </div>
+      </div>
+      <div class="modal-right"></div>
+      <button class="modal-close" onclick="closeModal()">&#x2715;</button>
+    </div>
+  </div>
+
+  <script>
+    /* ---- Data ---- */
+    const plans = {
+      verified: {
+        label: 'Get Verified',
+        desc: 'Complete all verification upfront and unlock more features',
+        steps: [
+          {
+            name: 'Verify your business',
+            title: 'Tell us about your business',
+            description: 'We need some basic information about your business to verify your account.',
+            content: `
+              <div class="form-group">
+                <label>Business name</label>
+                <input type="text" value="Rocket Rides Inc." />
+              </div>
+              <div class="form-group">
+                <label>Business type</label>
+                <select><option>Corporation</option><option>LLC</option><option>Sole proprietorship</option></select>
+              </div>
+              <div class="form-group">
+                <label>Industry</label>
+                <select><option>Software</option><option>E-commerce</option><option>Other</option></select>
+              </div>
+              <div class="form-group">
+                <label>Business website</label>
+                <input type="text" value="https://rocketrides.com" />
+              </div>
+            `
+          },
+          {
+            name: 'Verify your identity',
+            title: 'Get your photo ID ready',
+            description: 'We need to make sure you\'re you. You\'ll take a photo with your ID using a mobile device. <a href="#">Learn more about identity verification.</a>',
+            content: `
+              <p class="section-label">Your ID must match these details</p>
+              <div class="detail-card">
+                <div class="detail-section">
+                  <h3>Legal name</h3>
+                  <p class="detail-value">Alex Jones</p>
+                </div>
+                <div class="detail-section">
+                  <h3>Date of birth</h3>
+                  <p class="detail-value">Jan 1, 1980</p>
+                </div>
+              </div>
+            `
+          },
+          {
+            name: 'Add your bank',
+            title: 'Add your bank account',
+            description: 'This is where we\'ll send your payouts. You can update this later in your settings.',
+            content: `
+              <div class="form-group">
+                <label>Routing number</label>
+                <input type="text" value="110000000" />
+              </div>
+              <div class="form-group">
+                <label>Account number</label>
+                <input type="text" value="000123456789" />
+              </div>
+              <div class="form-group">
+                <label>Confirm account number</label>
+                <input type="text" value="000123456789" />
+              </div>
+            `
+          },
+          {
+            name: 'Secure your account',
+            title: 'Secure your account',
+            description: 'Add two-step authentication to keep your account safe.',
+            content: `
+              <div class="detail-card">
+                <div class="detail-section">
+                  <h3>Two-step authentication</h3>
+                  <p class="detail-value">Use an authenticator app or SMS to add an extra layer of security.</p>
+                </div>
+              </div>
+            `
+          },
+          {
+            name: 'Review and submit',
+            title: 'Review and submit',
+            description: 'Take a moment to review your information.',
+            content: `
+              <div class="review-section">
+                <div class="review-section-title">Business details</div>
+                <div class="review-card">
+                  <button class="edit-btn">Edit</button>
+                  <div class="review-field">
+                    <h4>Your website</h4>
+                    <p>https://cactuspractice.com/</p>
+                  </div>
+                </div>
+              </div>
+              <div class="review-section">
+                <div class="review-section-title">Products or services</div>
+                <div class="review-card">
+                  <button class="edit-btn">Edit</button>
+                  <div class="review-field">
+                    <h4>Category</h4>
+                    <p>Apps</p>
+                  </div>
+                </div>
+              </div>
+              <div class="review-section">
+                <div class="review-section-title">Public details</div>
+                <div class="review-card">
+                  <button class="edit-btn">Edit</button>
+                  <div class="review-field">
+                    <h4>Customer support information</h4>
+                    <p>4721 Redwood Market St, Suite 204<br>San Francisco, CA 94103<br>United States</p>
+                  </div>
+                  <div class="review-field">
+                    <h4>Support phone</h4>
+                    <p>(415) 628-1934</p>
+                  </div>
+                  <div class="review-field">
+                    <h4>Statement descriptor</h4>
+                    <p>Cactuspractice</p>
+                  </div>
+                </div>
+              </div>
+              <div class="review-section">
+                <div class="review-section-title">Management and ownership</div>
+                <div class="review-card">
+                  <button class="edit-btn">Edit</button>
+                  <div class="review-field">
+                    <h4>Daniel Harper</h4>
+                    <p>Role</p>
+                  </div>
+                  <div class="review-field">
+                    <h4>Support phone</h4>
+                    <p>(415) 628-1934</p>
+                  </div>
+                  <div class="review-field">
+                    <h4>Statement descriptor</h4>
+                    <p>Cactuspractice</p>
+                  </div>
+                </div>
+              </div>
+            `
+          }
+        ]
+      },
+      basic: {
+        label: 'Basic verification',
+        desc: 'Faster setup with information requests later',
+        steps: [
+          {
+            name: 'Verify your business',
+            title: 'Tell us about your business',
+            description: 'We need some basic information about your business to verify your account.',
+            content: `
+              <div class="form-group">
+                <label>Business name</label>
+                <input type="text" value="Rocket Rides Inc." />
+              </div>
+              <div class="form-group">
+                <label>Business type</label>
+                <select><option>Corporation</option><option>LLC</option><option>Sole proprietorship</option></select>
+              </div>
+              <div class="form-group">
+                <label>Industry</label>
+                <select><option>Software</option><option>E-commerce</option><option>Other</option></select>
+              </div>
+            `
+          },
+          {
+            name: 'Add your bank',
+            title: 'Add your bank account',
+            description: 'This is where we\'ll send your payouts. You can update this later in your settings.',
+            content: `
+              <div class="form-group">
+                <label>Routing number</label>
+                <input type="text" value="110000000" />
+              </div>
+              <div class="form-group">
+                <label>Account number</label>
+                <input type="text" value="000123456789" />
+              </div>
+              <div class="form-group">
+                <label>Confirm account number</label>
+                <input type="text" value="000123456789" />
+              </div>
+            `
+          },
+          {
+            name: 'Secure your account',
+            title: 'Secure your account',
+            description: 'Add two-step authentication to keep your account safe.',
+            content: `
+              <div class="detail-card">
+                <div class="detail-section">
+                  <h3>Two-step authentication</h3>
+                  <p class="detail-value">Use an authenticator app or SMS to add an extra layer of security.</p>
+                </div>
+              </div>
+            `
+          },
+          {
+            name: 'Review and submit',
+            title: 'Review and submit',
+            description: 'Take a moment to review your information.',
+            content: `
+              <div class="review-section">
+                <div class="review-section-title">Business details</div>
+                <div class="review-card">
+                  <button class="edit-btn">Edit</button>
+                  <div class="review-field">
+                    <h4>Your website</h4>
+                    <p>https://cactuspractice.com/</p>
+                  </div>
+                </div>
+              </div>
+              <div class="review-section">
+                <div class="review-section-title">Products or services</div>
+                <div class="review-card">
+                  <button class="edit-btn">Edit</button>
+                  <div class="review-field">
+                    <h4>Category</h4>
+                    <p>Apps</p>
+                  </div>
+                </div>
+              </div>
+              <div class="review-section">
+                <div class="review-section-title">Public details</div>
+                <div class="review-card">
+                  <button class="edit-btn">Edit</button>
+                  <div class="review-field">
+                    <h4>Customer support information</h4>
+                    <p>4721 Redwood Market St, Suite 204<br>San Francisco, CA 94103<br>United States</p>
+                  </div>
+                  <div class="review-field">
+                    <h4>Support phone</h4>
+                    <p>(415) 628-1934</p>
+                  </div>
+                  <div class="review-field">
+                    <h4>Statement descriptor</h4>
+                    <p>Cactuspractice</p>
+                  </div>
+                </div>
+              </div>
+              <div class="review-section">
+                <div class="review-section-title">Management and ownership</div>
+                <div class="review-card">
+                  <button class="edit-btn">Edit</button>
+                  <div class="review-field">
+                    <h4>Daniel Harper</h4>
+                    <p>Role</p>
+                  </div>
+                  <div class="review-field">
+                    <h4>Support phone</h4>
+                    <p>(415) 628-1934</p>
+                  </div>
+                  <div class="review-field">
+                    <h4>Statement descriptor</h4>
+                    <p>Cactuspractice</p>
+                  </div>
+                </div>
+              </div>
+            `
+          }
+        ]
+      }
+    };
+
+    /* ---- State ---- */
+    let currentPlan = 'verified';
+    let currentStepIndex = 0;
+
+    /* ---- SVG helpers ---- */
+    const svgDashedCircle = `<svg class="step-circle" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="11" r="9.5" stroke="#d4d4db" stroke-width="1.2" stroke-dasharray="2.8 2.8"/></svg>`;
+
+    const svgCompletedCircle = `<svg class="step-circle" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="11" r="11" fill="#635bff"/><path d="M7 11.5l2.5 2.5L15 8.5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+    const svgCurrentCircle = `<svg class="step-circle" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="11" r="9.5" stroke="#635bff" stroke-width="1.5" stroke-dasharray="3 2.5"/></svg>`;
+
+    /* ---- DOM refs ---- */
+    const pageStart = document.getElementById('page-start');
+    const pageSteps = document.getElementById('page-steps');
+    const stepsList = document.getElementById('stepsList');
+    const railSteps = document.getElementById('railSteps');
+    const stepContent = document.getElementById('stepContent');
+    const cardEl = document.querySelector('.card');
+    const cardHeader = document.getElementById('cardHeader');
+    const cardHeaderInner = document.getElementById('cardHeaderInner');
+    const chevronIcon = document.getElementById('chevronIcon');
+    const selectedLabel = document.getElementById('selectedLabel');
+    const headerDesc = document.getElementById('headerDesc');
+    const headerIcon = document.getElementById('headerIcon');
+
+    /* ---- Start page ---- */
+    function renderStartSteps() {
+      const steps = plans[currentPlan].steps;
+      stepsList.innerHTML = steps.map(s => `
+        <li class="step">
+          <div class="step-icon-col">${svgDashedCircle}</div>
+          ${s.name}
+        </li>
+      `).join('');
+    }
+
+    function toggleCard() {
+      const isExpanded = cardEl.classList.contains('expanded');
+      if (isExpanded) {
+        collapseCard();
+      } else {
+        cardEl.classList.add('expanded');
+        chevronIcon.classList.add('open');
+      }
+    }
+
+    function collapseCard() {
+      cardEl.classList.remove('expanded');
+      chevronIcon.classList.remove('open');
+    }
+
+    const TRANSITION_MS = 250;
+
+    function updateSummaryContent(value) {
+      const opt = plans[value];
+      selectedLabel.textContent = opt.label;
+      headerDesc.textContent = opt.desc;
+
+      if (value === 'verified') {
+        headerIcon.innerHTML = '<path d="M7.99979 0C8.32575 3.53026e-05 8.64351 0.0968319 8.91873 0.271484C9.9679 0.93726 12.7463 2.62137 14.4764 2.94531C14.7583 2.99814 14.9862 3.24095 14.9705 3.52734L14.7215 8.00586C14.5818 10.52 13.2667 12.822 11.1717 14.2188L8.9158 15.7227C8.64458 15.9035 8.32575 16 7.99979 16C7.67381 16 7.35501 15.9034 7.08377 15.7227L4.82791 14.2188C2.73277 12.822 1.41779 10.52 1.27811 8.00586L1.02908 3.52734C1.0134 3.24092 1.24122 2.99811 1.52323 2.94531C3.25309 2.62129 6.03042 0.937417 7.07987 0.271484C7.35514 0.0967985 7.67376 0 7.99979 0ZM11.1883 5.1416C10.8526 4.89956 10.3838 4.97506 10.1414 5.31055L7.43533 9.05762L5.80741 7.24805C5.53034 6.94019 5.05572 6.91537 4.74783 7.19238C4.43995 7.46948 4.41508 7.94407 4.69217 8.25195L6.94217 10.752C7.09381 10.9204 7.31353 11.0112 7.53983 10.999C7.76602 10.9869 7.97448 10.873 8.10721 10.6895L11.3572 6.18945C11.5997 5.85366 11.5241 5.38412 11.1883 5.1416Z" fill="#1A2C44"/>';
+      } else {
+        headerIcon.innerHTML = '<path d="M2.75 0C1.23122 0 0 1.23122 0 2.75V5.25C0 5.66421 0.335786 6 0.75 6C1.16421 6 1.5 5.66421 1.5 5.25V2.75C1.5 2.05964 2.05964 1.5 2.75 1.5H5.25C5.66421 1.5 6 1.16421 6 0.75C6 0.335786 5.66421 0 5.25 0H2.75Z" fill="#3C4F69"/><path d="M10.75 0C10.3358 0 10 0.335786 10 0.75C10 1.16421 10.3358 1.5 10.75 1.5H13.25C13.9404 1.5 14.5 2.05964 14.5 2.75V5.25C14.5 5.66421 14.8358 6 15.25 6C15.6642 6 16 5.66421 16 5.25V2.75C16 1.23122 14.7688 0 13.25 0H10.75Z" fill="#3C4F69"/><path d="M0.75 10C1.16421 10 1.5 10.3358 1.5 10.75V13.25C1.5 13.8665 1.94624 14.3787 2.53332 14.4813C2.78765 12.5172 4.46664 11 6.5 11H9.5C11.5334 11 13.2124 12.5172 13.4667 14.4813C14.0538 14.3787 14.5 13.8665 14.5 13.25V10.75C14.5 10.3358 14.8358 10 15.25 10C15.6642 10 16 10.3358 16 10.75V13.25C16 14.7688 14.7688 16 13.25 16H10.75C10.3358 16 10 15.6642 10 15.25C10 14.8358 10.3358 14.5 10.75 14.5H11.95C11.7184 13.3589 10.7095 12.5 9.5 12.5H6.5C5.29052 12.5 4.28164 13.3589 4.05001 14.5H5.25C5.66421 14.5 6 14.8358 6 15.25C6 15.6642 5.66421 16 5.25 16H2.75C1.23122 16 0 14.7688 0 13.25V10.75C0 10.3358 0.335786 10 0.75 10Z" fill="#3C4F69"/><path fill-rule="evenodd" clip-rule="evenodd" d="M6.19439 3.79773C6.72884 3.44062 7.3572 3.25 7.99999 3.25C8.86195 3.25 9.6886 3.59241 10.2981 4.2019C10.9076 4.81139 11.25 5.63804 11.25 6.5C11.25 7.14279 11.0594 7.77114 10.7023 8.3056C10.3452 8.84003 9.83762 9.25662 9.24373 9.50261C8.64987 9.7486 7.99639 9.81295 7.36596 9.68755C6.73551 9.56215 6.15641 9.25261 5.70189 8.79809C5.24736 8.34356 4.93785 7.76445 4.81245 7.13403C4.68705 6.5036 4.7514 5.85014 4.99739 5.25628C5.24337 4.66243 5.65992 4.15485 6.19439 3.79773ZM7.99999 4.75C7.65388 4.75 7.31553 4.85264 7.02774 5.04493C6.73996 5.23722 6.51567 5.51053 6.38321 5.83031C6.25076 6.15007 6.2161 6.50192 6.28363 6.84139C6.35116 7.18088 6.51782 7.4927 6.76255 7.73743C7.0073 7.98217 7.31913 8.14885 7.65859 8.21637C7.99807 8.2839 8.34995 8.24924 8.66971 8.11679C8.98946 7.98435 9.26276 7.76005 9.45507 7.47224C9.64736 7.18445 9.75 6.84611 9.75 6.5C9.75 6.03587 9.56563 5.59075 9.23744 5.26256C8.90924 4.93438 8.46412 4.75 7.99999 4.75Z" fill="#3C4F69"/>';
+      }
+    }
+
+    function selectOption(value) {
+      currentPlan = value;
+
+      // Update selected state in options immediately (visual feedback)
+      document.querySelectorAll('.opt-row').forEach(el => {
+        el.classList.toggle('selected', el.dataset.value === value);
+      });
+
+      // Start collapse — overlay fades out
+      collapseCard();
+
+      // Update summary content mid-transition while it's still invisible
+      // (summary fades in from opacity 0, so updating here is invisible to user)
+      requestAnimationFrame(() => {
+        updateSummaryContent(value);
+        renderStartSteps();
+      });
+    }
+
+    cardHeaderInner.addEventListener('click', toggleCard);
+
+    // Close when clicking outside
+    document.addEventListener('click', (e) => {
+      if (!cardHeaderInner.contains(e.target) && cardEl.classList.contains('expanded')) {
+        collapseCard();
+      }
+    });
+
+    /* ---- Step pages ---- */
+    function showPage(name) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById('page-' + name).classList.add('active');
+    }
+
+    function renderStepPage() {
+      const steps = plans[currentPlan].steps;
+      const step = steps[currentStepIndex];
+
+      // Rail
+      railSteps.innerHTML = steps.map((s, i) => {
+        let state, icon;
+        if (i < currentStepIndex) { state = 'completed'; icon = svgCompletedCircle; }
+        else if (i === currentStepIndex) { state = 'current'; icon = svgCurrentCircle; }
+        else { state = 'upcoming'; icon = svgDashedCircle; }
+        return `
+          <li class="step ${state}">
+            <div class="step-icon-col">${icon}</div>
+            <span class="step-label">${s.name}</span>
+          </li>
+        `;
+      }).join('');
+
+      // Content
+      const isLast = currentStepIndex === steps.length - 1;
+      const backLink = `<a class="back-link" onclick="goBack()"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2L4 7l5 5"/></svg> Back</a>`;
+
+      stepContent.innerHTML = `
+        ${backLink}
+        <h1>${step.title}</h1>
+        <p class="desc">${step.description}</p>
+        ${step.content}
+        <button class="continue-btn" onclick="goNext()">Continue</button>
+      `;
+    }
+
+    function goNext() {
+      const steps = plans[currentPlan].steps;
+      // Show identity modal when leaving "Verify your identity" step
+      if (currentPlan === 'verified' && steps[currentStepIndex].name === 'Verify your identity') {
+        document.getElementById('identityModal').classList.add('show');
+        return;
+      }
+      if (currentStepIndex < steps.length - 1) {
+        currentStepIndex++;
+        renderStepPage();
+        window.scrollTo(0, 0);
+      } else {
+        showSuccessModal();
+      }
+    }
+
+    function agreeIdentity() {
+      document.getElementById('identityModal').classList.remove('show');
+      currentStepIndex++;
+      renderStepPage();
+      window.scrollTo(0, 0);
+    }
+
+    function declineIdentity() {
+      document.getElementById('identityModal').classList.remove('show');
+    }
+
+    function showSuccessModal() {
+      const modalTitle = document.getElementById('modalTitle');
+      const modalBadge = document.getElementById('modalBadge');
+      const modalBadgeText = document.getElementById('modalBadgeText');
+
+      if (currentPlan === 'verified') {
+        modalTitle.textContent = "You've activated your products and verified your business";
+        modalBadge.style.display = 'flex';
+        modalBadgeText.textContent = 'Your business is now Verified';
+      } else {
+        modalTitle.textContent = "You've activated your products";
+        modalBadge.style.display = 'none';
+      }
+
+      document.getElementById('successModal').classList.add('show');
+    }
+
+    function closeModal() {
+      document.getElementById('successModal').classList.remove('show');
+      currentStepIndex = 0;
+      showPage('start');
+    }
+
+    function goBack() {
+      if (currentStepIndex > 0) {
+        currentStepIndex--;
+        renderStepPage();
+        window.scrollTo(0, 0);
+      } else {
+        showPage('start');
+      }
+    }
+
+    document.getElementById('startContinueBtn').addEventListener('click', () => {
+      currentStepIndex = 0;
+      showPage('steps');
+      renderStepPage();
+    });
+
+    /* ---- Init ---- */
+    renderStartSteps();
+  </script>
+</body>
+</html>
